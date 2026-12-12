@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Digiteam Inventory{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script defer src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+</head>
+<body>
+<main>
+    <header><div><a class="brand" href="{{ url_for('index') }}">DIGITEAM / INVENTORY</a><h1>{% block heading %}Inventory management{% endblock %}</h1>
+    <p>{% block subtitle %}Track products, storage locations and purchase values.{% endblock %}</p></div>
+    {% block actions %}{% endblock %}</header>
+    {% for category, message in get_flashed_messages(with_categories=true) %}<p role="status" class="notice {{ category }}">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+    <footer>AIMlearning portfolio project · Local demo · Use fictional records</footer>
+</main>
+</body>
+</html>

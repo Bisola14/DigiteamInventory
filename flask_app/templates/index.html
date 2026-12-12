@@ -1,47 +1,29 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Digiteam Inventory Management</title>
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}">
-</head>
-<body>
-    <h1>Digiteam Inventory Management</h1>
-    <a href="{{ url_for('add_product') }}">Add Product</a>
-    <a href="{{ url_for('export') }}">Export to Excel</a>
-    <table>
-        <tr>
-            <th>Name</th>
-            <th>Manufacturer</th>
-            <th>Type Number</th>
-            <th>Project</th>
-            <th>Order Processor</th>
-            <th>Date of Purchase</th>
-            <th>Storage Period</th>
-            <th>Value Before Tax</th>
-            <th>Tax Rate</th>
-            <th>Taxable Value</th>
-            <th>Location</th>
-            <th>Actions</th>
-        </tr>
-        {% for product in products %}
-        <tr>
-            <td>{{ product.name }}</td>
-            <td>{{ product.manufacturer }}</td>
-            <td>{{ product.type_number }}</td>
-            <td>{{ product.project }}</td>
-            <td>{{ product.order_processor }}</td>
-            <td>{{ product.date_of_purchase }}</td>
-            <td>{{ product.storage_period }}</td>
-            <td>{{ product.value_before_tax }}</td>
-            <td>{{ product.tax_rate }}</td>
-            <td>{{ product.taxable_value }}</td>
-            <td>{{ product.location }}</td>
-            <td>
-                <a href="{{ url_for('modify_product', type_number=product.type_number) }}">Modify</a>
-                <a href="{{ url_for('delete_product', type_number=product.type_number) }}">Delete</a>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
-</body>
-</html>
+{% extends 'base.html' %}
+{% block actions %}<div class="actions"><a class="button secondary" href="{{ url_for('export', q=query, location=location, sort=sort) }}">Export Excel</a><a class="button" href="{{ url_for('add_product') }}">+ Add product</a></div>{% endblock %}
+{% block content %}
+<section class="stats" aria-label="Filtered inventory totals">
+    <div><span>Product records</span><strong>{{ summary.count }}</strong></div>
+    <div><span>Value before tax</span><strong>{{ '{:,.2f}'.format(summary.before_tax) }}</strong></div>
+    <div><span>Value including tax</span><strong>{{ '{:,.2f}'.format(summary.after_tax) }}</strong></div>
+</section>
+<section class="panel">
+    <h2>Product records</h2>
+    <form class="filters" method="get">
+        <label>Search<input type="search" name="q" value="{{ query }}" placeholder="Name, type number, project…"></label>
+        <label>Location<select name="location"><option value="">All locations</option>{% for item in locations %}<option value="{{ item }}" {% if item == location %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+        <label>Sort by<select name="sort">{% for key,label in [('name','Name'),('location','Location'),('project','Project'),('value','Highest value'),('purchase','Purchase date')] %}<option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <button type="submit">Apply</button><a class="button secondary" href="{{ url_for('index') }}">Reset</a>
+    </form>
+    <p class="hint">Totals and Excel export reflect the current filters. Values use the same currency as the entered records.</p>
+    {% if products %}
+    <div class="table-wrap"><table><thead><tr><th>Product / type number</th><th>Project</th><th>Location</th><th>Purchase / storage</th><th>Before tax</th><th>Tax rate</th><th>Including tax</th><th>Actions</th></tr></thead>
+    <tbody>{% for p in products %}<tr>
+        <td><strong>{{ p.name }}</strong><small>{{ p.manufacturer }} · {{ p.type_number }}</small></td>
+        <td>{{ p.project }}<small>{{ p.order_processor }}</small></td><td>{{ p.location }}</td>
+        <td>{{ p.date_of_purchase }}<small>{{ p.storage_period }} years</small></td>
+        <td>{{ '{:,.2f}'.format(p.value_before_tax) }}</td><td>{{ p.tax_rate }}%</td><td>{{ '{:,.2f}'.format(p.taxable_value) }}</td>
+        <td><div class="actions compact"><a href="{{ url_for('modify_product', type_number=p.type_number) }}">Edit</a><form method="post" action="{{ url_for('delete_product', type_number=p.type_number) }}" data-confirm="Delete this product?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="danger" type="submit">Delete</button></form></div></td>
+    </tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty"><h3>No matching products</h3><p>Add a product or change your filters to see inventory records.</p></div>{% endif %}
+</section>
+{% endblock %}
